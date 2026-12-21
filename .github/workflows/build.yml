@@ -1,51 +1,26 @@
-
-name: Build APK
-
+name: Build ChessHelper
 on: [push, workflow_dispatch]
-
+permissions:
+  contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@v4
-
-      - name: Arrange files
-        run: |
-          mkdir -p app/src/main/java/com/example/chesshelper
-          mkdir -p app/src/main/res/values
-          mkdir -p app/src/main/res/mipmap-mdpi
-          mkdir -p app/src/main/res/mipmap-hdpi
-          mkdir -p app/src/main/res/mipmap-xhdpi
-          mkdir -p app/src/main/res/mipmap-xxhdpi
-          mkdir -p app/src/main/res/mipmap-xxxhdpi
-
-          mv app.build.gradle.kts app/build.gradle.kts
-          mv AndroidManifest.xml app/src/main/
-          mv strings.xml app/src/main/res/values/
-          mv *.kt app/src/main/java/com/example/chesshelper/
-
-          mv icon-mdpi.png app/src/main/res/mipmap-mdpi/ic_launcher.png
-          mv icon-hdpi.png app/src/main/res/mipmap-hdpi/ic_launcher.png
-          mv icon-xhdpi.png app/src/main/res/mipmap-xhdpi/ic_launcher.png
-          mv icon-xxhdpi.png app/src/main/res/mipmap-xxhdpi/ic_launcher.png
-          mv icon-xxxhdpi.png app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
-
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-
       - uses: android-actions/setup-android@v3
-
       - uses: gradle/actions/setup-gradle@v3
         with:
-          gradle-version: '8.5'
-
-      - name: Build APK
-        run: gradle assembleDebug --no-daemon
-
+          gradle-version: '8.2.1'
+      - name: Build
+        run: |
+          unzip -q ChessHelper-ready.zip
+          cd ChessHelper
+          gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: ChessHelper-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: ChessHelper/app/build/outputs/apk/debug/app-debug.apk
