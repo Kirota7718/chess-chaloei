@@ -18,41 +18,36 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract ChessHelper ZIP
-        shell: bash
+      - name: Find and extract ZIP
         run: |
-          ZIP_FILE=$(find . -maxdepth 1 -type f -iname "ChessHelper-v4.0-Pakiao.zip" | head -n 1)
+          ZIP_FILE="ChessHelper-v4.1-Pakiao-fixed.zip"
 
-          if [ -z "$ZIP_FILE" ]; then
-            echo "ERROR: ChessHelper-v4.0-Pakiao.zip not found"
+          if [ ! -f "$ZIP_FILE" ]; then
+            echo "ERROR: ZIP file not found: $ZIP_FILE"
+            echo "Files in repository:"
+            ls -la
             exit 1
           fi
 
           unzip -o "$ZIP_FILE" -d .
 
-      - name: Check project files
-        run: |
-          test -f settings.gradle.kts
-          test -f app/build.gradle.kts
-          test -f app/src/main/AndroidManifest.xml
-
-      - name: Setup Java
+      - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: '17'
 
-      - name: Setup Gradle
+      - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: "8.9"
+          gradle-version: '8.9'
 
       - name: Build Debug APK
-        run: gradle :app:assembleDebug
+        run: gradle :app:assembleDebug --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: ChessHelper-v4.0-Pakiao-APK
+          name: ChessHelper-APK
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
