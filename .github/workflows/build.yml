@@ -13,10 +13,10 @@ jobs:
           [ -f strings.xml ] && mv strings.xml app/src/main/res/values/ || true
           for f in *.kt; do [ -f "$f" ] && mv "$f" app/src/main/java/com/example/chesshelper/; done || true
           [ -f icon.png ] && mv icon.png app/src/main/res/mipmap-xxxhdpi/ic_launcher.png || true
-          find . -path ./.git -prune -o -type f -not -path "./.github/*" -print | sort
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
-      - uses: android-actions/setup-android@v3
+      - name: Accept Android licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
       - uses: gradle/actions/setup-gradle@v3
         with: { gradle-version: 8.5 }
       - run: gradle assembleDebug --no-daemon
