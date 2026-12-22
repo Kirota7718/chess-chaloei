@@ -1,11 +1,10 @@
+
 name: Build ChessHelper APK
 
 on:
   push:
-    branches: [ "main" ]
-    paths:
-      - "ChessHelper-v3.7.zip"
-      - ".github/workflows/build.yml"
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
@@ -14,33 +13,46 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Check project ZIP
-        run: test -f ChessHelper-v3.7.zip
+      - name: Extract ChessHelper ZIP
+        shell: bash
+        run: |
+          ZIP_FILE=$(find . -maxdepth 1 -type f -iname "ChessHelper-v4.0-Pakiao.zip" | head -n 1)
 
-      - name: Extract Android project
-        run: unzip -o ChessHelper-v3.7.zip -d .
+          if [ -z "$ZIP_FILE" ]; then
+            echo "ERROR: ChessHelper-v4.0-Pakiao.zip not found"
+            exit 1
+          fi
 
-      - name: Set up JDK 17
+          unzip -o "$ZIP_FILE" -d .
+
+      - name: Check project files
+        run: |
+          test -f settings.gradle.kts
+          test -f app/build.gradle.kts
+          test -f app/src/main/AndroidManifest.xml
+
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Gradle
+      - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
 
-      - name: Build debug APK
+      - name: Build Debug APK
         run: gradle :app:assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: ChessHelper-v3.7-debug
+          name: ChessHelper-v4.0-Pakiao-APK
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
