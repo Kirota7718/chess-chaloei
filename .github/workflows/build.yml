@@ -8,11 +8,12 @@ jobs:
       - name: Arrange files
         run: |
           mkdir -p app/src/main/java/com/example/chesshelper app/src/main/res/values app/src/main/res/mipmap-xxxhdpi
-          mv app.build.gradle.kts app/build.gradle.kts
-          mv AndroidManifest.xml app/src/main/
-          mv strings.xml app/src/main/res/values/
-          mv *.kt app/src/main/java/com/example/chesshelper/
-          mv icon.png app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          [ -f app.build.gradle.kts ] && mv app.build.gradle.kts app/build.gradle.kts || true
+          [ -f AndroidManifest.xml ] && mv AndroidManifest.xml app/src/main/ || true
+          [ -f strings.xml ] && mv strings.xml app/src/main/res/values/ || true
+          for f in *.kt; do [ -f "$f" ] && mv "$f" app/src/main/java/com/example/chesshelper/; done || true
+          [ -f icon.png ] && mv icon.png app/src/main/res/mipmap-xxxhdpi/ic_launcher.png || true
+          find . -path ./.git -prune -o -type f -not -path "./.github/*" -print | sort
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: android-actions/setup-android@v3
