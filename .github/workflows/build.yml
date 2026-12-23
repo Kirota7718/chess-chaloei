@@ -9,7 +9,22 @@ jobs:
         with: {distribution: temurin, java-version: 17}
       - name: Build
         run: |
-          if [ -f Velqora.zip ]; then unzip -oq Velqora.zip -d app; else mkdir app && cp -r AndroidManifest.xml assets res src k.jks ci.sh app/; fi
-          bash app/ci.sh
+          echo "Files in repo:"; ls -la
+          if [ ! -f 6.1.0.zip ]; then echo "::error::6.1.0.zip not found"; exit 1; fi
+          unzip -oq 6.1.0.zip -d app
+          M=$(find app -name AndroidManifest.xml | head -1)
+          if [ -z "$M" ]; then echo "::error::No game code in zip"; exit 1; fi
+          cd "$(dirname "$M")"
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          J=$(ls -d "$ANDROID_HOME"/platforms/android-* | sort -V | tail -1)/android.jar
+          mkdir -p out dex
+          javac --release 8 -cp "$J" -d out src/v/M.java
+          "$BT/d8" --min-api 21 --lib "$J" --output dex $(find out -name '*.class')
+          "$BT/aapt" package -f -M AndroidManifest.xml -S res -A assets -I "$J" -F u.apk
+          zip -qj u.apk dex/classes.dex
+          "$BT/zipalign" -f 4 u.apk a.apk
+          "$BT/apksigner" sign --ks k.jks --ks-pass pass:velqora1 --out "$RUNNER_TEMP/Velqora.apk" a.apk
       - uses: actions/upload-artifact@v4
-        with: {name: Velqora-apk, path: app/Velqora.apk}
+        with:
+          name: Velqora-apk
+          path: ${{ runner.temp }}/Velqora.apk
