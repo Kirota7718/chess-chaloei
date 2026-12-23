@@ -1,13 +1,15 @@
 name: Build APK
 on: [push, workflow_dispatch]
 jobs:
-  build:
-    runs-on: ubuntu-24.04
+  apk:
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y aapt apksigner zipalign dalvik-exchange android-sdk-platform-23
-      - run: unzip Velqora-6_0_0-source.zip -d app && cd app && bash build.sh
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: 17}
+      - name: Build
+        run: |
+          if [ -f Velqora.zip ]; then unzip -oq Velqora.zip -d app; else mkdir app && cp -r AndroidManifest.xml assets res src k.jks ci.sh app/; fi
+          bash app/ci.sh
       - uses: actions/upload-artifact@v4
-        with:
-          name: Velqora-apk
-          path: app/Velqora.apk
+        with: {name: Velqora-apk, path: app/Velqora.apk}
